@@ -1,3 +1,3 @@
 source: aon-co-jp/version-control
-commit: 04c4e95a89104ea4d6f59b032e744a251a6419f8
-updated: 2026-11-27T06:13:56Z
+commit: ef6320acc846daa78b8fea5ddf583f9ce1d0342b
+updated: 2026-12-02T01:22:47Z
