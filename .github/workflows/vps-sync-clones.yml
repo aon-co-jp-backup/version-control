@@ -1,0 +1,45 @@
+# VPS の各クローンを、きれいで単純に遅れているだけなら fetch + merge --ff-only で追従する。
+# 未コミット・分岐・書き換え済み(scripts/no-sync.txt)は触らず「MANUAL」として要約に残す。reset/force/rebase は使わない。
+# 必要なシークレット(runo/tools/vps-recover.sh と同じ命名): VPS_SSH_KEY(専用の秘密鍵)、VPS_HOST。無いと明示的に失敗する。
+# 手動実行は既定が dry-run(apply=false)。定期実行(毎日 04:11 / 16:11 UTC)は apply。
+name: vps-sync-clones
+on:
+  schedule:
+    - cron: '11 4,16 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'true で fast-forward を実行(既定は dry-run)'
+        default: 'false'
+permissions:
+  contents: read
+concurrency:
+  group: vps-sync-clones
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        env:
+          K: ${{ secrets.VPS_SSH_KEY }}
+          H: ${{ secrets.VPS_HOST }}
+        run: |
+          [ -n "$K" ] || { echo "::error::secret VPS_SSH_KEY is not set"; exit 1; }
+          [ -n "$H" ] || { echo "::error::secret VPS_HOST is not set"; exit 1; }
+      - name: Sync clones on the VPS
+        env:
+          K: ${{ secrets.VPS_SSH_KEY }}
+          H: ${{ secrets.VPS_HOST }}
+          APPLY: ${{ github.event_name == 'schedule' && 'true' || inputs.apply }}
+        run: |
+          install -m 700 -d ~/.ssh; printf '%s\n' "$K" > ~/.ssh/id; chmod 600 ~/.ssh/id
+          ssh-keyscan -T 15 "$H" >> ~/.ssh/known_hosts 2>/dev/null
+          flag=""; [ "$APPLY" = true ] && flag="--apply"
+          NS=$(grep -v '^#' scripts/no-sync.txt | tr '\n' ' ')
+          { echo "VC_NO_SYNC='$NS'; export VC_NO_SYNC"; cat scripts/sync-clones.sh | sed 's/^here=.*/here=\/nonexistent/'; } > /tmp/run.sh
+          ssh -i ~/.ssh/id -o BatchMode=yes -o ConnectTimeout=20 "root@$H" "bash -s -- $flag /root/repository /root/url/easy-web.tokyo" < /tmp/run.sh | tee out.txt
+          { echo '### sync-clones'; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          rm -f ~/.ssh/id
