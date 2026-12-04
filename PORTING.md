@@ -389,3 +389,17 @@ Features that fix, **without anyone pasting messages**, what the notification e-
 ### VPS 実測(2026-12-02)/ VPS measurement
 - **日本語**: dry-run で 59 件が更新可・14 件が MANUAL。続けて `--apply`(1回目は ssh 110 秒制限で途中、2回目で完了)で合計 **53 クローンを fast-forward**、再実行の最終行は `updated=14 would=0 uptodate=51 manual=14`(= 残る更新可能 0)。MANUAL 14 件は未変更: 未コミット(aruaru-db・aruaru.tokyo・audiocafe-tokyo・aruaru-jobs・open-kagaku・RS-Red)、no-sync(aruaru-llm・open-gitea 各2)、detached(atr-base・ows-base・ows-stream)、upstream 無し(atr-sonic)。更新後も easy-web.tokyo・aruaru.tokyo・maid-cafe.tokyo は 200。再ビルド・再起動はしていない(稼働中バイナリは従来のまま)。注意: 配信がクローンのファイルを直接読むサイトは内容が新しくなる。
 - **English**: The dry-run found 59 updatable and 14 MANUAL. `--apply` (the first run was cut by the 110 s ssh limit, the second finished) fast-forwarded **53 clones in total**; the final re-run line is `updated=14 would=0 uptodate=51 manual=14` (nothing updatable remains). The 14 MANUAL were left untouched: uncommitted (aruaru-db, aruaru.tokyo, audiocafe-tokyo, aruaru-jobs, open-kagaku, RS-Red), no-sync (aruaru-llm and open-gitea, 2 each), detached (atr-base, ows-base, ows-stream), no upstream (atr-sonic). easy-web.tokyo, aruaru.tokyo and maid-cafe.tokyo still return 200. Nothing was rebuilt or restarted. Note: sites that serve files straight from a clone now show newer content.
+
+## 2026-12-04 通知を減らす: 保留と週1回のまとめ / Fewer notices: holds and a weekly digest
+
+**日本語**
+- **保留**(`holds.toml`): 調べたうえで見送る版上げを、リポジトリ名(`*` 可)・依存名・見直し期限・理由で書くと、期限まで通知も自動更新もしません。期限を過ぎるとまた通知します。脆弱性・分岐・読めないクローンは保留できません。最初の1件は `aruaru-IME` の `windows`(2027-03-01 まで)。
+- **まとめ通知**(`[policy] digest_days`、既定 7): 普通の版上げとクローンの遅れは7日に1回まとめて送ります。脆弱性・分岐・エラーはすぐ送ります。`0` で毎回、`--force` で今すぐ。
+- 実測: 単体46件成功(2件は対象外)。手元の dry-run(取得なし)で保留の表示を確認。まとめの日数待ちの実運用はまだ観察していません。
+- 自動で直す仕組み(`--auto`: 版上げ→ビルドと試験→ブランチと PR)は、ビルドできる機械で `[fix]` を有効にした場合だけ動きます。今回は設定を変えていません。
+
+**English**
+- **Holds** (`holds.toml`): list a repository (or `*`), dependency, review date and reason to stop notices and automatic upgrades until that date; afterwards it is announced again. Vulnerabilities, diverged and unreadable clones cannot be held. First entry: `windows` in `aruaru-IME` until 2027-03-01.
+- **Digest** (`[policy] digest_days`, default 7): ordinary upgrades and lagging clones are sent together once in seven days; vulnerabilities, divergence and errors are sent at once. `0` sends every run; `--force` sends now.
+- Verified: 46 unit tests pass (2 ignored); a local dry run (no fetch) shows the hold. The multi-day digest has not yet been observed in operation.
+- Automatic fixing (`--auto`: upgrade, build and test, branch and PR) only runs on a build machine with `[fix]` enabled; no setting was changed.

@@ -332,3 +332,17 @@ Features that fix, **without anyone pasting messages**, what the notification e-
 **日本語**: 全リポジトリで、**未確認は自動で確認し、未実施は実施し、未了は完成させる**(確認を求めず進める)。使用頻度が低いと判断される機能や、**1から作り直す大規模開発になる内容でも、やめずに最後まで開発・TEST・DEBUGする**(別の方式で済ませない、後回しにしない)。進め方: 調査(英語・日本語の検索とGitHub) → 設計 → 実装 → 実機/実データで確認 → 失敗は原因を直して再試験 → README・CLAUDE・PORTING・POLICY を日英で更新 → push。「できた」と書くのは実測した範囲だけ、確認できなかった所は「未確認」と正直に書く。例外(確認を取る): 元に戻せない削除、秘密の公開、所有者の認証・決済・実機操作が要るもの、利用者のシステム設定の変更。
 **English**: In every repository, **verify what is unverified, do what is not yet done, and finish what is unfinished** automatically, without asking. Even features that look rarely used, or work that means **a large rewrite from scratch, are developed, tested and debugged to the end** (no substituting another approach, no postponing). Method: research (English and Japanese search plus GitHub) -> design -> implement -> verify on real devices or data -> fix causes and retest on failure -> update README, CLAUDE, PORTING and POLICY in Japanese and English -> push. Write "done" only for what was measured, and say "unverified" honestly for the rest. Exceptions that still need confirmation: irreversible deletions, publishing secrets, anything needing the owner's authentication, payment or real-device actions, and changes to the user's system settings.
 - **2026-12-02 クローン無人保守 / Unattended clone sync**: `scripts/sync-clones.sh`(ff-onlyのみ、未コミット・分岐・書き換え済みは `MANUAL` で触らない、既定dry-run)と Actions `vps-sync-clones`(要 `VPS_SSH_KEY`・`VPS_HOST`)。詳細は PORTING.md 末尾。*ff-only sync of clean behind-only clones; dirty/diverged/rewritten are never touched and reported as MANUAL; details at the end of PORTING.md.*
+
+## 2026-12-04 通知を減らす: 保留と週1回のまとめ / Fewer notices: holds and a weekly digest
+
+**日本語**
+- **保留**(`holds.toml`): 調べたうえで見送る版上げを、リポジトリ名(`*` 可)・依存名・見直し期限・理由で書くと、期限まで通知も自動更新もしません。期限を過ぎるとまた通知します。脆弱性・分岐・読めないクローンは保留できません。最初の1件は `aruaru-IME` の `windows`(2027-03-01 まで)。
+- **まとめ通知**(`[policy] digest_days`、既定 7): 普通の版上げとクローンの遅れは7日に1回まとめて送ります。脆弱性・分岐・エラーはすぐ送ります。`0` で毎回、`--force` で今すぐ。
+- 実測: 単体46件成功(2件は対象外)。手元の dry-run(取得なし)で保留の表示を確認。まとめの日数待ちの実運用はまだ観察していません。
+- 自動で直す仕組み(`--auto`: 版上げ→ビルドと試験→ブランチと PR)は、ビルドできる機械で `[fix]` を有効にした場合だけ動きます。今回は設定を変えていません。
+
+**English**
+- **Holds** (`holds.toml`): list a repository (or `*`), dependency, review date and reason to stop notices and automatic upgrades until that date; afterwards it is announced again. Vulnerabilities, diverged and unreadable clones cannot be held. First entry: `windows` in `aruaru-IME` until 2027-03-01.
+- **Digest** (`[policy] digest_days`, default 7): ordinary upgrades and lagging clones are sent together once in seven days; vulnerabilities, divergence and errors are sent at once. `0` sends every run; `--force` sends now.
+- Verified: 46 unit tests pass (2 ignored); a local dry run (no fetch) shows the hold. The multi-day digest has not yet been observed in operation.
+- Automatic fixing (`--auto`: upgrade, build and test, branch and PR) only runs on a build machine with `[fix]` enabled; no setting was changed.
