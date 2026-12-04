@@ -1,0 +1,8 @@
+# 調べたうえで見送る版上げ。期限(UTC)を過ぎると、また通知されます。脆弱性は保留できません。
+# Upgrades looked at and postponed. After `until` (UTC) they are announced again. Vulnerabilities cannot be held.
+
+[[hold]]
+repo = "aruaru-IME"
+name = "windows"
+until = "2027-03-01"
+reason = "0.101 は COM の実装に Send+Sync を必須にした(コンパイルエラー132件)。単一スレッドの TSF の作り直しと実機の入力試験が要る(2026-12-04 確認)"

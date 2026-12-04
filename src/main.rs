@@ -5,6 +5,7 @@ mod advisory;
 mod apiex;
 mod config;
 mod fix;
+mod hold;
 mod hw;
 mod latest;
 mod autoloop;
@@ -32,6 +33,9 @@ struct State {
     /// repository -> fingerprint of the last announced message
     #[serde(default)]
     notified: HashMap<String, String>,
+    /// unix time of the last delivered digest of non-urgent findings
+    #[serde(default)]
+    last_digest: u64,
     #[serde(default)]
     apiex: apiex::State,
 }
@@ -248,6 +252,11 @@ fn main() -> Result<()> {
         repos.push(rs);
     }
     state.cache = std::mem::take(&mut registry.cache);
+    let holds = hold::load(&cfg.policy.holds)?;
+    let held = hold::apply(&mut repos, &holds, &hold::date_of(now()));
+    for line in &held {
+        println!("hold: {line}");
+    }
     let mut fix_failures: Vec<String> = Vec::new();
     let mut fix_done: Vec<String> = Vec::new();
     if args.fix {
@@ -303,6 +312,8 @@ fn main() -> Result<()> {
     let root = cfg.root.to_string_lossy().to_string();
     let mut blocks = Vec::new();
     let mut fresh: Vec<(String, String)> = Vec::new();
+    let digest_due = args.force || now().saturating_sub(state.last_digest) >= cfg.policy.digest_days.saturating_mul(86_400);
+    let (mut waiting, mut in_digest) = (0, false);
     for r in &repos {
         if r.claude_items().is_empty() {
             state.notified.remove(&r.name);
@@ -311,6 +322,13 @@ fn main() -> Result<()> {
         let msg = report::claude_prompt(&root, r, cfg.policy.max_items_per_message);
         let fp = report::fingerprint(&msg);
         if args.force || state.notified.get(&r.name) != Some(&fp) {
+            if !r.urgent() {
+                if !digest_due {
+                    waiting += 1;
+                    continue;
+                }
+                in_digest = true;
+            }
             blocks.push(msg);
             fresh.push((r.name.clone(), fp));
         }
@@ -328,6 +346,9 @@ fn main() -> Result<()> {
         blocks.push(format!("{root} の自動修正(--fix)が失敗または未対応でした。原因を調べて直してください:
 {}", fix_failures.iter().map(|l| format!("- {l}")).collect::<Vec<_>>().join("
 ")));
+    }
+    if waiting > 0 {
+        println!("{waiting} repository(ies) with ordinary upgrades wait for the next digest (every {} day(s))", cfg.policy.digest_days);
     }
     if blocks.is_empty() {
         println!("nothing new to announce");
@@ -350,6 +371,9 @@ fn main() -> Result<()> {
         println!("e-mail: {}", o.email.as_ref().map(|_| "sent".to_string()).unwrap_or_else(|e| format!("FAILED ({e})")));
         println!("LINE  : {}", o.line.as_ref().map(|_| "sent".to_string()).unwrap_or_else(|e| format!("FAILED ({e})")));
         if o.any_ok() {
+            if in_digest {
+                state.last_digest = now();
+            }
             // A failure of one channel is retried next run only if neither channel got through.
             for (n, fp) in fresh {
                 state.notified.insert(n, fp);

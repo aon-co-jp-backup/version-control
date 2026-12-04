@@ -53,11 +53,18 @@ pub struct Policy {
     pub registry_cache_hours: u64,
     #[serde(default = "default_max_items")]
     pub max_items_per_message: usize,
+    /// Ordinary upgrades and lagging clones are announced together at most once in this many days
+    /// (vulnerabilities, diverged and broken clones are announced at once). 0 = every run.
+    #[serde(default = "default_digest_days")]
+    pub digest_days: u64,
+    /// Upgrades postponed on purpose (see `hold.rs`).
+    #[serde(default = "default_holds")]
+    pub holds: PathBuf,
 }
 
 impl Default for Policy {
     fn default() -> Self {
-        Self { fetch_clones: true, registry_cache_hours: 20, max_items_per_message: 12 }
+        Self { fetch_clones: true, registry_cache_hours: 20, max_items_per_message: 12, digest_days: default_digest_days(), holds: default_holds() }
     }
 }
 
@@ -196,6 +203,12 @@ fn yes() -> bool {
 }
 fn default_cache_hours() -> u64 {
     20
+}
+fn default_digest_days() -> u64 {
+    7
+}
+fn default_holds() -> PathBuf {
+    PathBuf::from("holds.toml")
 }
 fn default_max_items() -> usize {
     12

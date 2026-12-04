@@ -31,6 +31,8 @@ health_url = ""
 # majors, 0.x minors, stale clones and scan errors are escalated to Claude.
 fetch_clones = true          # run `git fetch` per clone to see whether it is behind origin
 registry_cache_hours = 20
+digest_days = 7              # 普通の版上げはこの日数に1回まとめて通知(脆弱性・分岐・読めないは即時)。0 = 毎回
+holds = "holds.toml"         # 理由と期限を書いて見送る版上げ
 max_items_per_message = 12   # one message per repository, this many lines at most
 
 [notify]
