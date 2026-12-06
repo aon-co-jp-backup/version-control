@@ -135,6 +135,10 @@ fn re(p: &str) -> Regex {
 
 /// Connect paths look like `/open_easy_web.admin.Notify/Send`: a dotted package, then `Service/Method`.
 pub fn is_connect_path(p: &str) -> bool {
+    // the one generic Connect dispatch route (`POST /{service}/{method}`, e.g. RKintone): it carries every `<package>.<Service>/<Method>` call
+    if matches!(p, "/{service}/{method}" | "/:service/:method") {
+        return true;
+    }
     // `<dotted.package>.<Service>/<Method>` as any pair of adjacent segments (a mount prefix such as `/ime/api/` may come first)
     let segs: Vec<&str> = p.trim_start_matches('/').split('/').collect();
     segs.windows(2).any(|w| w[0].contains('.') && w[0].rsplit('.').next().is_some_and(|s| s.chars().next().is_some_and(|c| c.is_ascii_uppercase())) && !w[1].is_empty())
@@ -849,6 +853,8 @@ mod tests {
         assert!(is_connect_path("/grpc.health.v1.Health/Check"));
         assert!(is_connect_path("/rs_sync.v1.Sync/DeleteAccount/:id"));
         assert!(is_connect_path("/rs_sync.v1.Sync/:method"));
+        assert!(is_connect_path("/{service}/{method}"));
+        assert!(!is_connect_path("/{table}/{id}"));
         assert!(!is_connect_path("/api/users"));
         assert!(!is_connect_path("/v1/search"));
         assert!(!is_connect_path("/index.html"));
