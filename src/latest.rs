@@ -1,5 +1,5 @@
 //! Latest-version lookups (crates.io / npm / packagist) with an on-disk cache.
-//! Every response is untrusted external JSON and is read with `rust_json::parse_secure_sonic`.
+//! Every response is untrusted external JSON and is read with `rjson::parse_secure_sonic`.
 use crate::scan::Eco;
 use anyhow::{anyhow, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -55,7 +55,7 @@ impl Registry {
             return Err(anyhow!("HTTP {} from {}", resp.status(), url));
         }
         let text = resp.text()?;
-        let v = rust_json::parse_secure_sonic(&text, &rust_json::Limits::default()).map_err(|e| anyhow!("bad JSON from {url}: {e}"))?;
+        let v = rjson::parse_secure_sonic(&text, &rjson::Limits::default()).map_err(|e| anyhow!("bad JSON from {url}: {e}"))?;
         Ok(Some(v))
     }
 

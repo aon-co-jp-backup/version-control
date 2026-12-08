@@ -163,7 +163,7 @@ pub fn summarize(cfg: &Config, work_copy: &str) -> Option<String> {
         return None;
     }
     use sonic_rs::JsonValueTrait;
-    let v = rust_json::parse_secure_sonic(&r.text().ok()?, &rust_json::Limits::default()).ok()?;
+    let v = rjson::parse_secure_sonic(&r.text().ok()?, &rjson::Limits::default()).ok()?;
     let t = v.get("completion").and_then(|x| x.as_str())?.trim().chars().take(240).collect::<String>();
     (!t.is_empty()).then_some(t)
 }

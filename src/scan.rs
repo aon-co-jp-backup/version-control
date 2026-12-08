@@ -115,7 +115,7 @@ fn parse_cargo(text: &str, file: &str) -> Result<Vec<Dep>, String> {
 
 fn parse_json(text: &str, file: &str, eco: Eco, sections: &[&str]) -> Result<Vec<Dep>, String> {
     // Manifests can be large (lock-like package.json files): use the default limits, not `small`.
-    let v: Json = rust_json::parse_secure_sonic(text, &rust_json::Limits::default()).map_err(|e| e.to_string())?;
+    let v: Json = rjson::parse_secure_sonic(text, &rjson::Limits::default()).map_err(|e| e.to_string())?;
     let mut out = Vec::new();
     for s in sections {
         let Some(map) = v.get(*s).and_then(|m| m.as_object()) else { continue };

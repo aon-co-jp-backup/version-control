@@ -504,7 +504,7 @@ fn search(http: &reqwest::blocking::Client, cfg: &ApiEx, q: &str) -> Result<Vec<
         return Err(anyhow!("HTTP {}", resp.status()));
     }
     use sonic_rs::{JsonContainerTrait, JsonValueTrait};
-    let v = rust_json::parse_secure_sonic(&resp.text()?, &rust_json::Limits::default()).map_err(|e| anyhow!("bad JSON from aruaru-search: {e}"))?;
+    let v = rjson::parse_secure_sonic(&resp.text()?, &rjson::Limits::default()).map_err(|e| anyhow!("bad JSON from aruaru-search: {e}"))?;
     let mut out = Vec::new();
     for r in v.get("results").and_then(|x| x.as_array()).into_iter().flat_map(|a| a.iter()) {
         let link = r.get("link").and_then(|x| x.as_str()).unwrap_or("");
@@ -526,7 +526,7 @@ fn llm_note(http: &reqwest::blocking::Client, cfg: &ApiEx, e: &Exception, signal
         return Err(anyhow!("HTTP {}", resp.status()));
     }
     use sonic_rs::JsonValueTrait;
-    let v = rust_json::parse_secure_sonic(&resp.text()?, &rust_json::Limits::default()).map_err(|e| anyhow!("bad JSON from aruaru-llm: {e}"))?;
+    let v = rjson::parse_secure_sonic(&resp.text()?, &rjson::Limits::default()).map_err(|e| anyhow!("bad JSON from aruaru-llm: {e}"))?;
     Ok(clip(v.get("completion").and_then(|x| x.as_str()).unwrap_or(""), 240))
 }
 
@@ -703,7 +703,7 @@ pub fn patrol(cfg: &Config, st: &mut State, now: u64, verbose: bool) -> Result<O
     increases.sort();
     if !increases.is_empty() {
         let mut body = String::from("API方針(F:\\runo\\API-POLICY.md、2026-11-04)に反して、REST風のエンドポイントが増えています。次のメッセージをそのままClaude Codeに貼り付けてください。\n\n");
-        body.push_str("次のリポジトリで新しく追加された REST 風ルートを、Connect の単純呼び出し(POST /<パッケージ>.<Service>/<Method>、content-type: application/json、RS-JSON で読み書き)に作り直してください。旧ルートは残さないでください。例外(ACME・OAuth/OIDC コールバック・第三者Webhook・ヘルスチェック・静的ファイル・OTLP)は F:\\version-control\\exceptions.toml が根拠です。\n\n");
+        body.push_str("次のリポジトリで新しく追加された REST 風ルートを、Connect の単純呼び出し(POST /<パッケージ>.<Service>/<Method>、content-type: application/json、RJSON で読み書き)に作り直してください。旧ルートは残さないでください。例外(ACME・OAuth/OIDC コールバック・第三者Webhook・ヘルスチェック・静的ファイル・OTLP)は F:\\version-control\\exceptions.toml が根拠です。\n\n");
         for (repo, added) in &increases {
             body.push_str(&format!("■ {repo}(REST風 {} 本)\n", current[repo].len()));
             for p in added.iter().take(15) {

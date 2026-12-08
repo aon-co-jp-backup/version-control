@@ -25,7 +25,7 @@
 
 ### お引越し手順(別のアカウント・PC・VPS へ)
 **必要なもの(リポジトリには入っていない)**: `config.toml`、`env`(SMTP)、LINE の 2 ファイル。いずれも git 管理外。**値はチャットやコミットに出さない**。
-1. **ソース**: `git clone https://github.com/aon-co-jp/version-control`。依存の `rust-json` は兄弟フォルダ `../RS-JSON`(`https://github.com/aon-co-jp/RS-JSON`)が必要。
+1. **ソース**: `git clone https://github.com/aon-co-jp/version-control`。依存の `rjson` は兄弟フォルダ `../RJSON`(`https://github.com/aon-co-jp/RJSON`)が必要。
 2. **ビルド**: `cargo build --release`(PowerShell では `%USERPROFILE%\.cargo\bin` を PATH の前に)。`cargo test` で 6 件成功を確認。
 3. **設定**: `config.example.toml` を `config.toml` にコピーして `root`(クローンの置き場)・`private`・`notify.*` を編集。
 4. **試験**: `version-control --dry-run`(走査して画面データを書くだけ、送信なし)→ `--test-notify`(メール・LINE の疎通)。
@@ -81,7 +81,7 @@ version-control --test-notify で確認)。秘密(トークン・パスワード
 
 ### Migration procedure (to another account / PC / VPS)
 **Needed but not in the repository**: `config.toml`, `env` (SMTP), the two LINE files — all git-ignored. **Never put the values in chat or commits.**
-1. **Source**: `git clone https://github.com/aon-co-jp/version-control`; it depends on the sibling folder `../RS-JSON` (`https://github.com/aon-co-jp/RS-JSON`).
+1. **Source**: `git clone https://github.com/aon-co-jp/version-control`; it depends on the sibling folder `../RJSON` (`https://github.com/aon-co-jp/RJSON`).
 2. **Build**: `cargo build --release` (on PowerShell put `%USERPROFILE%\.cargo\bin` first on PATH); `cargo test` should pass 6 tests.
 3. **Configure**: copy `config.example.toml` to `config.toml` and edit `root` (where the clones live), `private`, `notify.*`.
 4. **Test**: `version-control --dry-run` (scan and write the dashboard data, send nothing), then `--test-notify` (e-mail and LINE).
@@ -121,7 +121,7 @@ Next: (1) LINE setup and test (2) work through the first 326 major gaps per repo
 ### 日本語
 - **REST は全廃する。新しい API は REST で作らない。** ブラウザや `curl` から呼ぶ API は **Connect の単純呼び出し**(`POST /<パッケージ>.<Service>/<Method>`、`content-type: application/json`、本文は JSON)、サービス間は **gRPC / gRPC-web**(RPoem の管理API `open_runo.admin.v1.Admin` と同じ流儀)。ストリーミングは、必要になってから。
 - **既存の REST は、触るときに順に移す。** 移したら旧 REST の経路は消す。移行が終わるまで残るが、**新規には追加しない**。
-- **JSON は RS-JSON に統一**する(読み込みは `from_str_secure` / `parse_secure` でサイズ・深さ・重複キーの上限つき、書き出しは `rust_json::fast`)。ブラウザの WASM に `prost` は入れない(サイズが増えるため)。
+- **JSON は RJSON に統一**する(読み込みは `from_str_secure` / `parse_secure` でサイズ・深さ・重複キーの上限つき、書き出しは `rjson::fast`)。ブラウザの WASM に `prost` は入れない(サイズが増えるため)。
 - **例外(自分たちの API ではなく、相手の規格が決めているもの)**: ACME、OAuth/OIDC のコールバック、第三者(GitHub など)からの Webhook、ヘルスチェック、静的ファイル配信、OTLP など。これらは規格どおりの HTTP を受ける。
 - 参考実装: `RPoem`(`open_runo.admin.v1.Admin`)、`open-easy-web`(`server/src/connect.rs`、`proto/open_easy_web/admin/v1/admin.proto`)。
 - ※ このリポジトリのコードが既に方針どおりかどうかは、各リポジトリの現状による。この節は方針の記録であり、コードの変更を意味しない。
@@ -129,7 +129,7 @@ Next: (1) LINE setup and test (2) work through the first 326 major gaps per repo
 ### English
 - **REST is being abolished. New APIs are not built as REST.** APIs called from browsers or `curl` use **Connect unary calls** (`POST /<package>.<Service>/<Method>`, `content-type: application/json`, JSON body); service-to-service calls use **gRPC / gRPC-web** (the same style as RPoem's admin API `open_runo.admin.v1.Admin`). Streaming only when it is actually needed.
 - **Existing REST endpoints are migrated one by one, when they are touched.** The old REST route is removed once migrated. Until migration is finished they remain, but **no new ones are added**.
-- **JSON is unified on RS-JSON**: reading with `from_str_secure` / `parse_secure` (size, depth and duplicate-key limits), writing with `rust_json::fast`. `prost` is not put into browser WASM (it would grow the binary).
+- **JSON is unified on RJSON**: reading with `from_str_secure` / `parse_secure` (size, depth and duplicate-key limits), writing with `rjson::fast`. `prost` is not put into browser WASM (it would grow the binary).
 - **Exceptions (shapes dictated by someone else's standard, not our own API)**: ACME, OAuth/OIDC callbacks, webhooks from third parties (e.g. GitHub), health checks, static file serving, OTLP, and so on. These accept plain HTTP as the standard requires.
 - Reference implementations: `RPoem` (`open_runo.admin.v1.Admin`) and `open-easy-web` (`server/src/connect.rs`, `proto/open_easy_web/admin/v1/admin.proto`).
 - Note: whether the code in a given repository already follows this policy depends on that repository. This section records the policy; it does not mean the code has been changed.
@@ -137,7 +137,7 @@ Next: (1) LINE setup and test (2) work through the first 326 major gaps per repo
 ### Deutsch (KI-Übersetzung, redaktionell überarbeitet; noch nicht von Muttersprachlern geprüft)
 - **REST wird vollständig abgeschafft; neue APIs entstehen nicht mehr als REST.** APIs, die aus dem Browser oder per `curl` aufgerufen werden, verwenden **unäre Connect-Aufrufe** (`POST /<Paket>.<Service>/<Methode>`, `content-type: application/json`, JSON-Body). Zwischen Diensten kommen **gRPC bzw. gRPC-web** zum Einsatz, im selben Stil wie die Admin-API von RPoem (`open_runo.admin.v1.Admin`). Streaming wird erst ergänzt, wenn es tatsächlich gebraucht wird.
 - **Bestehende REST-Endpunkte werden schrittweise umgestellt, und zwar immer dann, wenn man ohnehin an ihnen arbeitet.** Sobald ein Endpunkt umgestellt ist, wird die alte REST-Route entfernt. Bis zum Abschluss der Migration bleiben die übrigen bestehen, es werden aber **keine neuen mehr hinzugefügt**.
-- **JSON wird einheitlich über RS-JSON verarbeitet**: Gelesen wird mit `from_str_secure` bzw. `parse_secure` (mit Obergrenzen für Größe, Verschachtelungstiefe und doppelte Schlüssel), geschrieben mit `rust_json::fast`. `prost` wird nicht in das Browser-WASM aufgenommen, da es die Datei vergrößern würde.
+- **JSON wird einheitlich über RJSON verarbeitet**: Gelesen wird mit `from_str_secure` bzw. `parse_secure` (mit Obergrenzen für Größe, Verschachtelungstiefe und doppelte Schlüssel), geschrieben mit `rjson::fast`. `prost` wird nicht in das Browser-WASM aufgenommen, da es die Datei vergrößern würde.
 - **Ausnahmen (Schnittstellen, deren Form ein fremder Standard vorgibt und die nicht zu unserer eigenen API gehören)**: ACME, OAuth/OIDC-Callbacks, Webhooks von Drittanbietern (z. B. GitHub), Health-Checks, die Auslieferung statischer Dateien, OTLP und Ähnliches. Diese nehmen, wie vom jeweiligen Standard verlangt, gewöhnliches HTTP entgegen.
 - Referenzimplementierungen: `RPoem` (`open_runo.admin.v1.Admin`) und `open-easy-web` (`server/src/connect.rs`, `proto/open_easy_web/admin/v1/admin.proto`).
 - Hinweis: Ob der Code eines einzelnen Repositorys diese Richtlinie bereits erfüllt, hängt vom jeweiligen Repository ab. Dieser Abschnitt dokumentiert lediglich die Richtlinie; er besagt nicht, dass der Code schon angepasst wurde.
@@ -145,7 +145,7 @@ Next: (1) LINE setup and test (2) work through the first 326 major gaps per repo
 ### Русский (перевод выполнен с помощью ИИ и отредактирован; носителями языка пока не проверен)
 - **От REST мы полностью отказываемся; новые API больше не создаются в стиле REST.** API, к которым обращаются из браузера или через `curl`, используют **унарные вызовы Connect** (`POST /<пакет>.<Service>/<Method>`, `content-type: application/json`, тело запроса — JSON). Для взаимодействия между сервисами применяются **gRPC и gRPC-web** — в том же стиле, что и административный API RPoem (`open_runo.admin.v1.Admin`). Потоковая передача данных добавляется лишь тогда, когда в ней действительно возникает необходимость.
 - **Существующие REST-эндпоинты переводятся поэтапно — по мере того, как с ними приходится работать.** После перевода старый REST-маршрут удаляется. Пока миграция не завершена, оставшиеся эндпоинты сохраняются, но **новые не добавляются**.
-- **Работа с JSON унифицирована на основе RS-JSON**: чтение — через `from_str_secure` или `parse_secure` (с ограничениями на размер, глубину вложенности и повторяющиеся ключи), запись — через `rust_json::fast`. `prost` в браузерный WASM не включается, поскольку это увеличило бы размер файла.
+- **Работа с JSON унифицирована на основе RJSON**: чтение — через `from_str_secure` или `parse_secure` (с ограничениями на размер, глубину вложенности и повторяющиеся ключи), запись — через `rjson::fast`. `prost` в браузерный WASM не включается, поскольку это увеличило бы размер файла.
 - **Исключения (интерфейсы, форму которых определяет чужой стандарт, а не наш собственный API)**: ACME, обратные вызовы OAuth/OIDC, вебхуки сторонних сервисов (например, GitHub), проверки работоспособности, раздача статических файлов, OTLP и тому подобное. Такие интерфейсы принимают обычный HTTP, как того требует соответствующий стандарт.
 - Эталонные реализации: `RPoem` (`open_runo.admin.v1.Admin`) и `open-easy-web` (`server/src/connect.rs`, `proto/open_easy_web/admin/v1/admin.proto`).
 - Примечание: соответствует ли код конкретного репозитория этой политике, зависит от самого репозитория. Данный раздел лишь фиксирует политику и не означает, что код уже изменён.
@@ -164,7 +164,7 @@ Next: (1) LINE setup and test (2) work through the first 326 major gaps per repo
 | GraphQL | 欲しい項目を問い合わせる形式 | 一部だけ(**問い合わせ(読み取り)専用**) |
 | WASM | Rust をブラウザの中で動かす仕組み | いいえ(画面を作る技術) |
 
-- **ブラウザの画面や `curl` から呼ぶ API は Connect**(POST、JSON を RS-JSON で読み書き)。ブラウザの WASM は素の gRPC を話せず、Connect なら `fetch` のままで、`prost` を足さずに済む(画面のサイズも増えない)。
+- **ブラウザの画面や `curl` から呼ぶ API は Connect**(POST、JSON を RJSON で読み書き)。ブラウザの WASM は素の gRPC を話せず、Connect なら `fetch` のままで、`prost` を足さずに済む(画面のサイズも増えない)。
 - **サービス同士の通信(サーバー間、重い処理、ストリーミング)は gRPC。** 多くは Connect で足りるので、ストリーミングが必要になった所だけ gRPC に上げる。
 - **GraphQL は、まとめて問い合わせたいときの読み取り専用。** 書き込み(操作)には使わない。
 - **WASM は画面を作る技術として、そのまま使う。** 画面から呼ぶ API が Connect になっただけ。
@@ -183,7 +183,7 @@ Next: (1) LINE setup and test (2) work through the first 326 major gaps per repo
 | GraphQL | A query language: ask for exactly the fields you want | Partly (**read-only queries**) |
 | WASM | Runs Rust inside the browser | No (a UI technology) |
 
-- **APIs called from browser screens or `curl` use Connect** (POST, JSON read and written with RS-JSON). Browser WASM cannot speak plain gRPC; with Connect it stays a `fetch`, and `prost` is not needed (the binary does not grow).
+- **APIs called from browser screens or `curl` use Connect** (POST, JSON read and written with RJSON). Browser WASM cannot speak plain gRPC; with Connect it stays a `fetch`, and `prost` is not needed (the binary does not grow).
 - **Service-to-service calls (server to server, heavy work, streaming) use gRPC.** Connect is enough in most places; move a call to gRPC only where streaming is actually needed.
 - **GraphQL is read-only**, for queries that gather several pieces of data. It is not used for writes (operations).
 - **WASM stays as the way to build the UI.** The API it calls simply became Connect.
@@ -202,7 +202,7 @@ Next: (1) LINE setup and test (2) work through the first 326 major gaps per repo
 | GraphQL | Abfragesprache, mit der man genau die benötigten Felder anfordert | teilweise (**nur für lesende Abfragen**) |
 | WASM | Führt Rust-Code direkt im Browser aus | nein (Technik für die Oberfläche) |
 
-- **APIs, die von Browseroberflächen oder per `curl` aufgerufen werden, verwenden Connect** (POST; JSON wird mit RS-JSON gelesen und geschrieben). WASM im Browser kann kein reines gRPC sprechen. Mit Connect bleibt es bei einem gewöhnlichen `fetch`, und `prost` ist nicht nötig – die WASM-Datei wird dadurch nicht größer.
+- **APIs, die von Browseroberflächen oder per `curl` aufgerufen werden, verwenden Connect** (POST; JSON wird mit RJSON gelesen und geschrieben). WASM im Browser kann kein reines gRPC sprechen. Mit Connect bleibt es bei einem gewöhnlichen `fetch`, und `prost` ist nicht nötig – die WASM-Datei wird dadurch nicht größer.
 - **Für die Kommunikation zwischen Diensten (Server zu Server, rechenintensive Aufgaben, Streaming) wird gRPC eingesetzt.** In den meisten Fällen reicht Connect aus; auf gRPC wird nur dort umgestellt, wo Streaming tatsächlich gebraucht wird.
 - **GraphQL dient ausschließlich lesenden Abfragen**, wenn mehrere Informationen gebündelt abgefragt werden sollen. Für Schreibzugriffe (Operationen) wird es nicht verwendet.
 - **WASM bleibt die Technik für die Oberfläche.** Geändert hat sich lediglich, dass die aufgerufene API nun auf Connect beruht.
@@ -221,7 +221,7 @@ Next: (1) LINE setup and test (2) work through the first 326 major gaps per repo
 | GraphQL | Язык запросов: клиент запрашивает ровно те поля, которые ему нужны | частично (**только запросы на чтение**) |
 | WASM | Позволяет выполнять код на Rust прямо в браузере | нет (технология для интерфейса) |
 
-- **API, которые вызываются из браузерных интерфейсов или через `curl`, строятся на Connect** (POST; JSON читается и записывается через RS-JSON). Браузерный WASM не умеет работать с «чистым» gRPC. С Connect достаточно обычного `fetch`, а `prost` не требуется — размер WASM-файла не увеличивается.
+- **API, которые вызываются из браузерных интерфейсов или через `curl`, строятся на Connect** (POST; JSON читается и записывается через RJSON). Браузерный WASM не умеет работать с «чистым» gRPC. С Connect достаточно обычного `fetch`, а `prost` не требуется — размер WASM-файла не увеличивается.
 - **Для обмена между сервисами (сервер — сервер, ресурсоёмкие задачи, потоковая передача) применяется gRPC.** В большинстве случаев достаточно Connect; на gRPC переходят только там, где потоковая передача действительно необходима.
 - **GraphQL используется только для чтения**, когда нужно получить сразу несколько связанных данных. Для записи (операций) он не применяется.
 - **WASM по-прежнему остаётся технологией для интерфейса.** Изменилось лишь то, что вызываемый им API теперь построен на Connect.
@@ -234,7 +234,7 @@ Next: (1) LINE setup and test (2) work through the first 326 major gaps per repo
 - 未検証: ビルド/実サーバー往復(aruaru-llm の `connect-migration` ブランチが VPS 未反映のため)。aruaru-llm の main マージ・VPS反映と同時に反映すること。
 
 ## JSON の読み込みを `parse_secure_sonic` に統一(2026-11-06)
-方針(`F:\runo\CLAUDE.md`「JSON処理の使用方針」)どおり、JSON を読む4か所を RS-JSON の `parse_secure_sonic`(SIMD版・サイズ/深さ/重複キーの上限つき、値は `sonic_rs::Value`)に切り替えた: 最新版の問い合わせ(`latest.rs`: crates.io/npm/packagist)、`package.json`/`composer.json` の走査(`scan.rs`)、aruaru-search と aruaru-llm の応答(`apiex.rs`)。状態ファイル `state.json`(自分で書いた信頼できるローカルファイル)は型付きで `sonic_rs::from_str`。書き出しは従来どおり。
+方針(`F:\runo\CLAUDE.md`「JSON処理の使用方針」)どおり、JSON を読む4か所を RJSON の `parse_secure_sonic`(SIMD版・サイズ/深さ/重複キーの上限つき、値は `sonic_rs::Value`)に切り替えた: 最新版の問い合わせ(`latest.rs`: crates.io/npm/packagist)、`package.json`/`composer.json` の走査(`scan.rs`)、aruaru-search と aruaru-llm の応答(`apiex.rs`)。状態ファイル `state.json`(自分で書いた信頼できるローカルファイル)は型付きで `sonic_rs::from_str`。書き出しは従来どおり。
 - **実測(前後)**: 約409 KB(依存2万件)の `package.json` の読み取り+抽出(`scan::parse_json`)が **約30 ms → 約8 ms(約3.5倍)**。`cargo test --release bench_parse_json -- --ignored --nocapture` で再現。
 - 試験: `cargo test` 全通過(14件)。
 
@@ -268,7 +268,7 @@ version-control --fix --apply [--only repo] [--pr|--push]
 安全策: 既定は計画のみ / `[fix] enabled=true` の機械だけ / `--push`・`--pr` は `allow_push`・`allow_pr` が無ければ無視されローカルコミットまで / 強制push禁止 / テスト不合格は push しない / 作業は新規cloneで、手元(VPSを含む)の作業ツリーは**触らない**(未コミット変更があっても影響なし) / 秘密は出さない(`gh` は自身の認証を使う)。
 
 ### 確認済み・未確認
-* WSL(32コア・GT 730)で `--hw`・計画・`--apply`(RS-JSON の lock 更新→テスト)まで実機確認。RS-JSON は更新前から examples のビルドが通らず(`fast` 機能なし)、これを「更新は無関係の失敗」として Claude 宛に回すことを確認。
+* WSL(32コア・GT 730)で `--hw`・計画・`--apply`(RJSON の lock 更新→テスト)まで実機確認。RJSON は更新前から examples のビルドが通らず(`fast` 機能なし)、これを「更新は無関係の失敗」として Claude 宛に回すことを確認。
 * **未確認**: 実際の `--pr`(gh での PR 作成)と `--push` の実往復、aruaru-llm が起動している状態での要約(WSLでは未起動)。
 
 **VPS 反映(2026-11-06 夕)**: リリースビルド(最大 GLIBC_2.39)→scp→`version-control.bak-20261106b` と `config.toml.bak-20261106b` に退避→入れ替え→`--hw`・`--dry-run` で確認。VPS の `config.toml` の aruaru-llm `health_url` を Connect の `.../aruaru_llm.v1.Llm/Accelerators`(POST)に直した(旧 `/v1/accelerators` は REST 廃止後 404 で、常に DOWN と誤判定→全件を Claude 宛にしていた)。VPS 上でタイマー実行(12:20)は 11-05 の Connect 化後も成功、`Generate`/`Accelerators` も応答を確認。戻すには両 `bak-20261106b` を戻す。注意: DOWN 誤判定が直ったため、次回の通知は件数が減り内容が変わる(再送が1回出る)。

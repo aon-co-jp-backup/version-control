@@ -78,7 +78,7 @@ fn notes_url(name: &str) -> String {
 /// One line per open upgrade pull request: merged, or why it waits and what to check.
 pub fn run(cfg: &Review) -> Vec<String> {
     use sonic_rs::{JsonContainerTrait, JsonValueTrait};
-    let parse = |t: &str| rust_json::parse_secure_sonic(t, &rust_json::Limits::default()).ok();
+    let parse = |t: &str| rjson::parse_secure_sonic(t, &rjson::Limits::default()).ok();
     let owner = format!("--owner={}", cfg.owner);
     let Some(list) = gh(&["search", "prs", &owner, "--state=open", "--limit=100", "--json", "repository,number,title"]).and_then(|t| parse(&t)) else {
         return vec!["RESULT review: gh で PR の一覧を取得できない(gh のログインを確認)".into()];
