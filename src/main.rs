@@ -2,6 +2,7 @@
 //! leaves routine bumps to the automatic maintainers (aruaru-llm / open-cuda side), and sends the message
 //! to paste into Claude by e-mail and LINE for everything they cannot handle.
 mod advisory;
+mod maintenance;
 mod apiex;
 mod config;
 mod fix;
@@ -320,7 +321,7 @@ fn main() -> Result<()> {
             continue;
         }
         let msg = report::claude_prompt(&root, r, cfg.policy.max_items_per_message);
-        let fp = report::fingerprint(&msg);
+        let fp = maintenance::notification_key(r, &msg);
         if args.force || state.notified.get(&r.name) != Some(&fp) {
             if !r.urgent() {
                 if !digest_due {

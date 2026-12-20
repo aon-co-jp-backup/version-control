@@ -81,7 +81,7 @@ fn line(i: &Item) -> String {
 
 /// The message to paste into Claude Code for one repository.
 pub fn claude_prompt(root: &str, repo: &RepoStatus, max_items: usize) -> String {
-    let items = repo.claude_items();
+    let items = crate::maintenance::grouped(repo.claude_items());
     let lines: Vec<String> = items.iter().take(max_items).map(|i| line(i)).collect();
     let more = items.len().saturating_sub(max_items);
     // Windows roots (drive letter or backslash) keep `\`; VPS roots like /root/repository use `/`.

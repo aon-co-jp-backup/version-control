@@ -1,5 +1,27 @@
 # version-control
 
+[日本語版](README.japan.md)
+
+## 2026-12-20　依存更新の自動化
+
+保守ツール本体の `serde_json` の下限を `1.0.157` に変更し、RustSec の 2026-0649、0650、0659 に対応しました。毎日 GitHub Actions で `Cargo.lock` を確認します。自動反映は同じ 1.0 系で版とチェックサムだけが変わり、ビルド・テスト・再照合に成功した場合に限ります。ほかの差分や履歴の競合は手動確認に回します。
+
+GitHub の **Actions → Verify serde_json patches → Run workflow** からも実行できます。main での手動実行は条件を満たせば push します。
+
+0.2.0 では同じロックファイル・依存・導入版の単純な下限勧告をまとめ、最も高い修正版を選びます。警告の詳細は `status.json` に残します。緊急通知はクローンの遅れの件数だけが変わっても再送しません。新しい勧告は再通知します。
+
+`cargo test --locked` で検証できます。自動修正は毎回新しい作業コピーを使い、複数版が混在する場合は手動確認に回します。
+
+## 2026-12-20 · Dependency maintenance
+
+The maintenance tool now requires `serde_json` `1.0.157` or later for RustSec 2026-0649, 0650 and 0659. A daily GitHub Actions check inspects `Cargo.lock`. Only a newer 1.0 patch that changes the version and checksum alone may be published after a successful build, tests and independent lock reconstruction. Other changes and conflicting history require review.
+
+Use **Actions → Verify serde_json patches → Run workflow** to run the same check. Manual runs on main can push qualifying updates.
+
+Version 0.2.0 combines simple lower bounds for the same lock, crate and installed version and selects the highest required fix. Full findings remain in `status.json`. Changes to clone lag alone do not repeat an urgent notification. New advisories trigger a new notification.
+
+Run `cargo test --locked`. Each repair uses a fresh work copy. Multiple locked versions require review.
+
 **日本語 → English**
 
 `aon-co-jp` の全リポジトリが、**最新のライブラリ・API・リポジトリ**を使っているかを見張る仕組みです。

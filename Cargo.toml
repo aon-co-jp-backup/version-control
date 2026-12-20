@@ -1,6 +1,6 @@
 [package]
 name = "version-control"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Checks every repository under a root for outdated dependencies / stale clones and tells you (e-mail + LINE) what to run in Claude when the automatic maintainers cannot cope."
 license = "MIT"
@@ -12,7 +12,7 @@ unsafe_code = "deny"
 [dependencies]
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = "1.0.157"
 toml = "0.8"
 semver = "1"
 regex = "1"

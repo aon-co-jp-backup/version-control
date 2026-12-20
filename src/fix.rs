@@ -49,7 +49,7 @@ pub fn plan(dir: &Path, rs: &RepoStatus, cfg: &Config) -> Vec<Plan> {
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .unwrap_or_default();
     let mut out = Vec::new();
-    for it in rs.items.iter().filter(|i| i.gap == "vuln") {
+    for it in crate::maintenance::grouped(rs.items.iter().filter(|i| i.gap == "vuln").collect()) {
         let advisory = it.latest.split_whitespace().next().unwrap_or("").to_string();
         let sub = match it.file.rsplit_once('/') { Some((d, _)) => d.to_string(), None => ".".to_string() };
         let kind = if it.file.starts_with(".deps/") {
