@@ -423,3 +423,17 @@ Use **Actions → Verify serde_json patches → Run workflow** to run the same c
 Version 0.2.0 combines simple lower bounds for the same lock, crate and installed version and selects the highest required fix. Full findings remain in `status.json`. Changes to clone lag alone do not repeat an urgent notification. New advisories trigger a new notification.
 
 Run `cargo test --locked`. Each repair uses a fresh work copy. Multiple locked versions require review.
+
+## 2026-12-22 VPS/GitHub sync diagnostics and safe commit publishing
+
+- The sync pass now emits `DIAG` with branch, ahead, behind and dirty counts, including untracked files.
+- `--apply` updates clean behind-only clones with `merge --ff-only`; for clean ahead-only clones it pushes only already committed changes to the configured upstream branch using a normal, non-force push.
+- Dirty/untracked state, diverged history, detached HEAD, no upstream, and network/push errors remain `MANUAL`; the tool never stages or creates commits.
+- The test matrix uses temporary bare repositories for dry-run, fast-forward, push, tracked dirty, untracked dirty, divergence and exclusion.
+
+## 2026-12-22 VPS/GitHub 同期診断とコミット送信
+
+- 同期前にbranch、ahead、behind、追跡済み・未追跡のdirty件数を `DIAG` として出力します。
+- `--apply` はcleanでbehindのみのクローンを `merge --ff-only` で更新し、cleanでaheadのみのクローンではupstreamブランチにあるコミット済み変更だけを通常pushします。forceは使いません。
+- dirty/未追跡、履歴分岐、detached HEAD、upstreamなし、通信・push失敗は `MANUAL` として残します。自動stage・commitはしません。
+- 一時bareリポジトリを使い、dry-run、fast-forward、push、追跡済みdirty、未追跡dirty、分岐、除外を試験します。
