@@ -1,4 +1,4 @@
-# VPS の各クローンを、きれいで単純に遅れているだけなら fetch + merge --ff-only で追従する。
+# VPS の各クローンを診断し、cleanなbehind-onlyはfetch + merge --ff-only、ahead-onlyのコミット済み変更は通常pushする。
 # 未コミット・分岐・書き換え済み(scripts/no-sync.txt)は触らず「MANUAL」として要約に残す。reset/force/rebase は使わない。
 # 必要なシークレット(runo/tools/vps-recover.sh と同じ命名): VPS_SSH_KEY(専用の秘密鍵)、VPS_HOST。無いと明示的に失敗する。
 # 手動実行は既定が dry-run(apply=false)。定期実行(毎日 04:11 / 16:11 UTC)は apply。
@@ -29,7 +29,7 @@ jobs:
         run: |
           [ -n "$K" ] || { echo "::error::secret VPS_SSH_KEY is not set"; exit 1; }
           [ -n "$H" ] || { echo "::error::secret VPS_HOST is not set"; exit 1; }
-      - name: Sync clones on the VPS
+      - name: Diagnose and sync clones on the VPS
         env:
           K: ${{ secrets.VPS_SSH_KEY }}
           H: ${{ secrets.VPS_HOST }}

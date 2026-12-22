@@ -366,3 +366,7 @@ Features that fix, **without anyone pasting messages**, what the notification e-
 - **Digest** (`[policy] digest_days`, default 7): ordinary upgrades and lagging clones are sent together once in seven days; vulnerabilities, divergence and errors are sent at once. `0` sends every run; `--force` sends now.
 - Verified: 46 unit tests pass (2 ignored); a local dry run (no fetch) shows the hold. The multi-day digest has not yet been observed in operation.
 - Automatic fixing (`--auto`: upgrade, build and test, branch and PR) only runs on a build machine with `[fix]` enabled; no setting was changed.
+
+## VPS and GitHub commit synchronization
+
+`version-control` diagnoses branch, ahead/behind and tracked or untracked worktree state before synchronizing clones. `scripts/sync-clones.sh` is read-only by default. With `--apply`, it fast-forwards only clean behind-only clones and normally pushes only already committed, clean ahead-only commits to that clone's configured upstream branch. Dirty or untracked files, diverged history, detached HEADs, and push/fetch failures are reported as `MANUAL` and preserved. The automation never stages or creates commits. Scheduled GitHub Actions runs apply the same policy; `scripts/test-sync-clones.sh` verifies both directions and unsafe states with temporary bare repositories.

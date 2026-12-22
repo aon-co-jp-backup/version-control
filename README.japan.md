@@ -99,3 +99,7 @@ VPS では `easy-web.tokyo/version-control` として静的配信し、systemd �
 ---
 
 [運用例と更新履歴](README.md)
+
+## VPS・GitHub間のコミット同期
+
+`version-control` は同期前にブランチ、ahead/behind、追跡済み・未追跡の作業ツリー状態を診断します。`scripts/sync-clones.sh` は既定で読み取り専用です。`--apply` を指定すると、cleanでbehindのみのクローンをfast-forwardし、cleanでaheadのみのクローンにあるコミット済み変更だけを設定済みupstreamブランチへ通常pushします。未コミット・未追跡ファイル、分岐、detached HEAD、fetch/push失敗は `MANUAL` として記録し、保持します。自動stage・自動commitは行いません。GitHub Actionsの定期実行も同じ方針で動きます。`scripts/test-sync-clones.sh` は一時bareリポジトリで双方向同期と危険状態を検証します。
