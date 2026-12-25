@@ -113,3 +113,11 @@ Das Ziel ist deshalb nicht „null Ausnahmen“, sondern: **Für jede Ausnahme s
 
 ## Addendum 2026-11-08 (English)
 Added GraphiQL/docs UI, SCIM, GitHub webhook, git smart HTTP and the ACME test mock to the ledger. The route counter now skips test/example/client/mock code, merges clones sharing an origin (`merged_aliases`), keeps reading origin, and reports clone lag separately (`clone_lag`).
+
+## 追記 2026-12-25(日本語)
+
+台帳の全項目の根拠を実コードで確認し直し、ずれていた行番号・パスを修正した。リポジトリ名 aon.tokyo は aon-tokyo に訂正し、open-cg-cad の根拠は server/src/main.rs:711 に移した。新しい例外はなく、分類も変えていない。
+
+## Addendum 2026-12-25 (English)
+
+Every entry in the ledger was re-checked against the source code, and outdated line numbers and paths were corrected. The repository name aon.tokyo was corrected to aon-tokyo, and the evidence for open-cg-cad now points to server/src/main.rs:711. No new exceptions; classifications are unchanged.

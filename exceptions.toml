@@ -9,7 +9,7 @@
 # [[exception.use]] は「そのリポジトリのコードを実際に grep で確認した場所」。推測は書かない。
 # search_queries: 巡回(aruaru-search)の検索語。signal_terms: 結果の題名・抜粋にこれが含まれる「新しい」ものを置き換えの兆候として知らせる。
 
-checked = "2026-11-08"
+checked = "2026-12-25"
 
 [[exception]]
 id = "acme-http01"
@@ -66,7 +66,7 @@ search_queries = ["OAuth 2.0 redirect callback without server endpoint Connect P
 signal_terms = ["oauth 2.1", "form_post", "callback-less", "grpc", "connect-rpc"]
 [[exception.use]]
 repo = "RS-Sync"
-where = "src/google_calendar.rs(redirect_uri は http://127.0.0.1:8095/api/auth/google/callback、46・60・301 行付近)"
+where = "src/google_calendar.rs(redirect_uri は http://127.0.0.1:8095/api/auth/google/callback、46・60 行付近)"
 [[exception.use]]
 repo = "RPoem"
 where = "crates/open-runo-security/src/oidc.rs(OIDC のトークン検証のみ。コールバックのルートは grep で見つからず)"
@@ -90,7 +90,7 @@ repo = "open-english"
 where = "server/src/line_bot.rs:521(POST /v1/line/webhook、署名検証あり)"
 [[exception.use]]
 repo = "e-gov"
-where = "src/main.rs:421(POST /webhook/line → line_webhook.rs)"
+where = "src/main.rs:450(POST /webhook/line → line_webhook.rs)"
 [[exception.use]]
 repo = "backup-to-discord-by-github"
 where = "crates/bdg-server/src/lib.rs(GitHub Webhook 受信、open_runo_router::webhook を使用)"
@@ -108,7 +108,7 @@ search_queries = ["grpc.health.v1 Connect protocol health check JSON POST", "con
 signal_terms = ["connect", "connectrpc", "grpc-health", "grpc_health_probe"]
 [[exception.use]]
 repo = "RPoem"
-where = "crates/open-runo-gateway/src/lib.rs(grpc.health.v1.Health/Check の実装)。apps/desktop-wasm/src/api.rs:437 は GET /health を呼ぶ"
+where = "crates/open-runo-gateway/src/lib.rs:104(grpc.health.v1.Health/Check)。apps/desktop-wasm/src/api.rs:437 は GET /health を呼ぶ"
 [[exception.use]]
 repo = "RS-Guard"
 where = "src/main.rs(\"/healthz\")"
@@ -116,17 +116,17 @@ where = "src/main.rs(\"/healthz\")"
 repo = "RS-Sync"
 where = "src/main.rs(\"/healthz\")"
 [[exception.use]]
-repo = "aon.tokyo"
-where = "src/main.rs(\"/healthz\")"
+repo = "aon-tokyo"
+where = "src/main.rs:141(\"/healthz\")"
 [[exception.use]]
 repo = "aruaru-IME"
-where = "crates/aruaru-ime-daemon/src/main.rs:737(GET /health)"
+where = "crates/aruaru-ime-daemon/src/main.rs:755(GET /health)"
 [[exception.use]]
 repo = "aruaru-llm"
 where = "src/api_docs.rs(\"/healthz\")"
 [[exception.use]]
 repo = "aruaru-search"
-where = "src/main.rs:179(/v1/health)"
+where = "src/main.rs:60(\"/healthz\")"
 [[exception.use]]
 repo = "aruaru-tokyo"
 where = "src/main.rs(\"/healthz\")"
@@ -147,7 +147,7 @@ repo = "open-backup"
 where = "crates/open-backup-cli/src/serve.rs:279(GET /health)"
 [[exception.use]]
 repo = "open-cg-cad"
-where = "server/src/api_docs.rs(\"/healthz\")"
+where = "server/src/main.rs:711(\"/healthz\")"
 [[exception.use]]
 repo = "open-easy-web"
 where = "server/src/main.rs(/api/health、/ime/api/health → /health)"
@@ -177,7 +177,7 @@ search_queries = ["opentelemetry-otlp grpc-tonic rust feature", "OTLP gRPC vs HT
 signal_terms = ["grpc-tonic", "otlp/grpc", "4317", "default grpc"]
 [[exception.use]]
 repo = "RPoem"
-where = "Cargo.toml:72(opentelemetry-otlp 0.33、features = http-proto, reqwest-client, trace)。crates/open-runo-core/src/lib.rs:100 に OTLP HTTP endpoint の設定"
+where = "Cargo.toml:73(opentelemetry-otlp 0.33、features = http-proto, reqwest-client, trace)。crates/open-runo-core/src/lib.rs:126 に OTLP HTTP endpoint の設定"
 [[exception.use]]
 repo = "open-web-server"
 where = "Cargo.toml:73(opentelemetry-otlp 0.32、features = http-proto, reqwest-blocking-client)"
@@ -195,13 +195,13 @@ search_queries = ["static file serving gRPC-web Connect alternative to HTTP GET"
 signal_terms = ["grpc-web static", "connect static"]
 [[exception.use]]
 repo = "open-easy-web"
-where = "server/src/main.rs:440, 453(serve_static)"
+where = "server/src/main.rs:479(serve_static)"
 [[exception.use]]
 repo = "open-web-server"
-where = "crates/open-web-server-gateway/src/handlers/web_vhost.rs:62, 112(serve_static_vhost)"
+where = "crates/open-web-server-gateway/src/handlers/web_vhost.rs:113(serve_static_vhost)"
 [[exception.use]]
 repo = "runo.tokyo"
-where = "src/lib.rs:577, 589(serve_static_file)"
+where = "src/lib.rs:577(serve_static_file)"
 
 [[exception]]
 id = "graphiql-docs-ui"
@@ -216,7 +216,7 @@ search_queries = []
 signal_terms = []
 [[exception.use]]
 repo = "RPoem"
-where = "GraphiQL / docs の画面ルート(確認済み 2026-11-08)"
+where = "crates/open-runo-gateway/src/graphql_hyper.rs:377(GET /graphql → graphiql)(確認済み 2026-12-25)"
 
 [[exception]]
 id = "scim"
@@ -231,7 +231,7 @@ search_queries = []
 signal_terms = []
 [[exception.use]]
 repo = "RPoem"
-where = "SCIM ルート(確認済み 2026-11-08)"
+where = "crates/open-runo-router/src/handlers_hyper.rs:494-509(/scim/v2/Users, /scim/v2/Users/:id)(確認済み 2026-12-25)"
 
 [[exception]]
 id = "github-webhook"
@@ -246,7 +246,7 @@ search_queries = []
 signal_terms = []
 [[exception.use]]
 repo = "backup-to-discord-by-github"
-where = "GitHub Webhook 受信(確認済み 2026-11-08)"
+where = "crates/bdg-server/src/lib.rs:337(POST /webhook/github、open_runo_router::webhook で署名検証)(確認済み 2026-12-25)"
 
 [[exception]]
 id = "git-smart-http"
@@ -261,7 +261,7 @@ search_queries = []
 signal_terms = []
 [[exception.use]]
 repo = "open-gitea"
-where = "git smart HTTP ルート(確認済み 2026-11-08)"
+where = "src/main.rs(git_get / git_post → git http-backend)(確認済み 2026-12-25)"
 
 [[exception]]
 id = "acme-mock-test"
@@ -276,4 +276,4 @@ search_queries = []
 signal_terms = []
 [[exception.use]]
 repo = "open-web-server"
-where = "ACME モック(テストコード。確認済み 2026-11-08)"
+where = "crates/open-web-server-gateway/src/acme.rs の mod tests(full_http01_flow_against_mock_ca_with_real_challenge_loopback は 799 行)(確認済み 2026-12-25)"
